@@ -1,0 +1,118 @@
+{
+  "date_utc": "2026-11-20",
+  "environment": "Gazebo Classic, TurtleBot3, ROS 2 Humble",
+  "provenance": "Selected fields from historical Gazebo run reports. Timestamps are simulation nanoseconds where present.",
+  "runs": [
+    {
+      "state": "COMPLETED",
+      "completed": 3,
+      "total": 3,
+      "current_station": "C",
+      "navigation_status": "SUCCEEDED",
+      "reason": "",
+      "scenario": "sign-change-and-removal",
+      "route": [
+        "A",
+        "B",
+        "C"
+      ],
+      "results": [
+        {
+          "station": "A",
+          "expected_id": 5,
+          "observed_ids": [
+            6
+          ],
+          "status": "marker_mismatch",
+          "arrival_stamp_ns": 23200000000,
+          "capture_after_ns": 23801000000,
+          "image_stamp_ns": 24084000000
+        },
+        {
+          "station": "B",
+          "expected_id": 7,
+          "observed_ids": [],
+          "status": "marker_not_detected",
+          "arrival_stamp_ns": 56900000000,
+          "capture_after_ns": 57359000000,
+          "image_stamp_ns": 62001000000
+        },
+        {
+          "station": "C",
+          "expected_id": 11,
+          "observed_ids": [
+            11
+          ],
+          "status": "marker_ok",
+          "arrival_stamp_ns": 89500000000,
+          "capture_after_ns": 90203000000,
+          "image_stamp_ns": 90920000000
+        }
+      ]
+    },
+    {
+      "state": "COMPLETED",
+      "completed": 2,
+      "total": 2,
+      "current_station": "B",
+      "navigation_status": "SUCCEEDED",
+      "reason": "",
+      "scenario": "custom-route",
+      "route": [
+        "C",
+        "B"
+      ],
+      "results": [
+        {
+          "station": "C",
+          "expected_id": 11,
+          "observed_ids": [
+            11
+          ],
+          "status": "marker_ok",
+          "arrival_stamp_ns": 29300000000,
+          "capture_after_ns": 29300000000,
+          "image_stamp_ns": 29751000000
+        },
+        {
+          "station": "B",
+          "expected_id": 9,
+          "observed_ids": [
+            7
+          ],
+          "status": "marker_mismatch",
+          "arrival_stamp_ns": 61100000000,
+          "capture_after_ns": 61100000000,
+          "image_stamp_ns": 61750000000
+        }
+      ]
+    },
+    {
+      "state": "FAILED",
+      "completed": 1,
+      "total": 3,
+      "current_station": "B",
+      "navigation_status": "ABORTED",
+      "reason": "Failed at B with status ABORTED",
+      "scenario": "unreachable-goal",
+      "route": [
+        "A",
+        "B",
+        "C"
+      ],
+      "results": [
+        {
+          "station": "A",
+          "expected_id": 5,
+          "observed_ids": [
+            5
+          ],
+          "status": "marker_ok",
+          "arrival_stamp_ns": 23900000000,
+          "capture_after_ns": 23900000000,
+          "image_stamp_ns": 24250000000
+        }
+      ]
+    }
+  ]
+}

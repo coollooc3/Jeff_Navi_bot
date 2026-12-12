@@ -14,6 +14,13 @@ from nav_task import require_domain
 from session_process import check_empty_simulation, stop
 
 
+def existing_file(value):
+    path = Path(value).expanduser().resolve()
+    if not path.is_file():
+        raise argparse.ArgumentTypeError(f'File does not exist or is not a regular file: {path}')
+    return path
+
+
 def observe(directory):
     import rclpy
     from nav2_simple_commander.robot_navigator import BasicNavigator
@@ -76,6 +83,8 @@ def observe(directory):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--gui', action='store_true')
+    parser.add_argument('--world', type=existing_file, help='Gazebo world file (default: TurtleBot3 world)')
+    parser.add_argument('--robot-sdf', type=existing_file, help='Gazebo robot SDF (default: TurtleBot3 Burger)')
     parser.add_argument('--seconds', type=int, default=1800, help='wall time after READY, 30..3600')
     parser.add_argument('--output-root', type=Path, default=Path.home() / 'leap_nav_data')
     parser.add_argument('--worker', type=Path, help=argparse.SUPPRESS)
@@ -98,10 +107,15 @@ def main():
               'controller': 'rpp', 'seconds_after_ready': args.seconds}
     with (directory / 'launch.log').open('w') as launch_log, (directory / 'observer.log').open('w') as observer_log:
         try:
-            sim = subprocess.Popen(['ros2', 'launch', 'leap_nav_demo', 'navigation.launch.py',
+            launch_command = ['ros2', 'launch', 'leap_nav_demo', 'navigation.launch.py',
                 'gui:=' + str(args.gui).lower(), 'controller:=rpp',
-                'params_output:=' + str(directory / 'nav2_params_used.yaml')],
-                stdout=launch_log, stderr=subprocess.STDOUT, start_new_session=True)
+                'params_output:=' + str(directory / 'nav2_params_used.yaml')]
+            if args.world is not None:
+                launch_command.append(f'world:={args.world}')
+            if args.robot_sdf is not None:
+                launch_command.append(f'robot_sdf:={args.robot_sdf}')
+            sim = subprocess.Popen(launch_command, stdout=launch_log, stderr=subprocess.STDOUT,
+                                   start_new_session=True)
             observer = subprocess.Popen([sys.executable, str(Path(__file__).resolve()), '--worker', str(directory)],
                 stdout=observer_log, stderr=subprocess.STDOUT, start_new_session=True)
             deadline, ready = time.monotonic() + 90, False

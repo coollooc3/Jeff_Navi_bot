@@ -1,0 +1,129 @@
+:root {
+  color-scheme: light;
+  --paper: #f9f8f4;
+  --map: #eae9e3;
+  --ink: #262c2b;
+  --muted: #5c6561;
+  --rule: #d3d5cc;
+  --green: #355949;
+  --rust: #924927;
+  --mono: "IBM Plex Mono","Cascadia Mono",Consolas,monospace;
+  --sans: "Inter","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 14px/1.5 var(--sans) }
+h1,h2,h3,p,ol,dl,dd { margin: 0 }
+button,select,input { font: inherit; color: inherit }
+button,select { min-height: 34px; padding: 4px 10px; border: 1px solid #c0c5ba; border-radius: 3px; background: var(--paper) }
+button,summary { cursor: pointer }
+button:enabled:hover,summary:hover { background: #eaece5 }
+:focus-visible { outline: 2px solid #236f72; outline-offset: 2px }
+button:disabled { opacity: .5; cursor: default }
+.masthead { height: 52px; padding: 0 24px; display: flex; align-items: center; gap: 14px; border-bottom: 1px solid var(--rule) }
+.brand { display: flex; align-items: center; gap: 9px; font-size: 18px; font-weight: 700; letter-spacing: -.045em }
+.brand-mark { display: inline-block; width: 17px; height: 17px; background: var(--ink); clip-path: polygon(0 100%, 36% 0, 59% 0, 46% 49%, 100% 0, 63% 100%, 42% 100%, 54% 53%) }
+.product-name,#mode,#connection { font-size: 12px; color: var(--muted) }
+.product-name { border-left: 1px solid var(--rule); padding-left: 14px }
+#mode { margin-left: auto }
+#connection { display: inline-flex; align-items: center; gap: 7px }
+#connection::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #808783 }
+#connection[data-kind="ok"]::before { background: #52735e }
+#connection[data-kind="bad"]::before { background: var(--rust) }
+.workspace { display: grid; grid-template-columns: clamp(236px,21vw,310px) minmax(0,1fr); height: calc(100vh - 52px); height: calc(100dvh - 52px); min-height: 445px }
+.mission { min-width: 0; overflow-y: auto; padding: 29px clamp(14px,1.7vw,26px); border-right: 1px solid var(--rule) }
+.task-heading,.route-line,.map-header,.inspector-head,.scene-header { display: flex; align-items: center; justify-content: space-between; gap: 8px }
+h1 { font-size: 22px; font-weight: 650; letter-spacing: -.035em }
+.task-state,#sign-detail,#notice,.empty-note,.editor-note { color: var(--muted); font-size: 12px }
+.task-state.ok,.task-state.active { color: var(--green) }
+.task-state.warn,.failure,#notice.error { color: var(--rust) }
+.route-line { margin: 12px 0 21px; color: var(--muted); font: 13px/1.5 var(--mono) }
+#stations,#draft-stations,#events { list-style: none; padding: 0 }
+#stations { border-top: 1px solid var(--rule) }
+.station { display: grid; grid-template-columns: 32px 1fr auto; align-items: center; gap: 10px; text-align: left; width: 100%; padding: 11px 8px; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; background: transparent; min-height: 66px }
+.station[aria-pressed="true"] { background: #e7e9e1; box-shadow: inset 2px 0 var(--green) }
+.station.warn[aria-pressed="true"] { background: #f0e6db; box-shadow: inset 2px 0 var(--rust) }
+.station-id { font: 500 28px/1 var(--mono); letter-spacing: -.08em }
+.station-detail { display: grid; gap: 2px; font-size: 13px }
+.station-detail small { color: var(--muted); font: 11px/1.45 var(--mono) }
+.station-symbol { font: 15px var(--mono); color: var(--muted) }
+.station.ok .station-symbol { color: var(--green) }
+.station.warn .station-symbol,.station.warn .station-detail strong { color: var(--rust) }
+.actions { display: flex; flex-wrap: wrap; gap: 7px; margin: 16px 0 }
+.actions button { flex: 1; white-space: nowrap }
+.primary { background: var(--green); border-color: var(--green); color: white }
+.primary:enabled:hover { background: #294938 }
+.mission-tools { margin-top: 23px; border-top: 1px solid var(--rule) }
+.mission-tools details { border-bottom: 1px solid var(--rule); padding-bottom: 0 }
+.mission-tools details[open] { padding-bottom: 12px }
+summary { padding: 11px 2px; font-weight: 550 }
+summary span { font: 11px var(--mono); padding-left: 5px; color: var(--muted) }
+#task-fields { border: 0; padding: 0; margin: 0; min-width: 0 }
+.draft-stop { padding: 8px 0; border-top: 1px solid var(--rule); display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px }
+.station-include,.marker-field { display: flex; align-items: center; gap: 5px; font-size: 12px }
+.station-include input { accent-color: var(--green) }
+.order-controls { display: flex; gap: 3px }
+.order-controls button { width: 30px; min-height: 28px; padding: 2px }
+.marker-field { grid-column: 1/-1; color: var(--muted) }
+.marker-field input { width: 58px; border: 1px solid var(--rule); background: white; padding: 3px }
+.marker-field input:invalid { border-color: var(--rust) }
+.editor-note,#sign-detail,.failure,#notice { margin: 8px 0 }
+#scene-actions { display: flex; gap: 4px; flex-wrap: wrap }
+#scene-actions button { padding-inline: 7px; font-size: 12px }
+#scene-actions [aria-pressed="true"] { color: var(--green); border-color: var(--green); opacity: 1 }
+#events { max-height: 210px; overflow-y: auto; font-size: 12px }
+#events li { display: flex; gap: 8px; padding: 4px 0 }
+#events time { color: var(--muted); font: 11px/1.6 var(--mono); white-space: nowrap }
+.map-panel { display: flex; flex-direction: column; min-width: 0; position: relative; background: var(--map) }
+.map-header { min-height: 52px; padding: 9px 22px 0 }
+h2 { font-size: 15px; font-weight: 600 }
+#camera-open { font-size: 12px; background: transparent }
+.map-viewport { position: relative; flex: 1; min-height: 0; isolation: isolate }
+#map-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; cursor: grab }
+#map-canvas:active { cursor: grabbing }
+#map-empty { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); color: var(--muted) }
+.map-tools { position: absolute; bottom: 10px; right: 16px; display: flex; background: var(--paper); border: 1px solid #b7bdb2; border-radius: 3px }
+.map-tools button { background: transparent; border: 0; border-radius: 0; width: 34px; min-height: 32px; font: 18px var(--mono) }
+.map-tools button+button { border-left: 1px solid var(--rule) }
+.map-footer { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; padding: 8px 20px; font-size: 11px; color: var(--muted); border-top: 1px solid var(--rule) }
+.map-footer>span { display: flex; align-items: center; gap: 6px }
+.map-footer output { margin-left: auto; font: 11px/1.5 var(--mono) }
+.dash { width: 18px; border-top: 2px dashed #68796b }
+.robot-key { width: 12px; height: 12px; background: #244b43; clip-path: polygon(100% 10%, 65% 100%, 49% 57%, 4% 36%) }
+#inspector { position: absolute; left: 14px; top: 14px; width: clamp(196px,17vw,250px); z-index: 1; background: var(--paper); border: 1px solid #b5b9ae; border-radius: 2px; box-shadow: 0 3px 10px #30362d12 }
+.inspector-head { padding: 9px 12px 8px; align-items: flex-start }
+#image-source { color: var(--muted); font-size: 11px }
+h3 { font-size: 17px; font-weight: 620 }
+#inspector-close { border: 0; font-size: 20px; line-height: 1; min-height: 30px; padding: 0 6px }
+.camera-window { position: relative; background: #272c29; display: grid; place-items: center; aspect-ratio: 4/3; color: #e1e2db; font-size: 12px }
+.camera-window img { position: absolute; width: 100%; height: 100%; object-fit: contain }
+#image-caption { padding: 8px 12px; font-size: 12px }
+#image-caption.warn { color: var(--rust); font-weight: 650 }
+#marker-ids { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--rule); padding: 8px 12px }
+#marker-ids dt { color: var(--muted); font-size: 11px }
+#marker-ids dd { font: 17px/1.4 var(--mono) }
+#camera-reset { margin: 0 12px 9px; font-size: 12px }
+@media (max-width: 740px) {
+  .workspace { display: flex; flex-direction: column; height: auto; min-height: 0 }
+  .masthead { padding: 0 13px; gap: 9px; height: 45px }
+  .product-name { padding-left: 9px }
+  .mission { padding: 14px; border: 0; overflow: visible }
+  h1 { font-size: 18px }
+  .route-line { margin: 5px 0 9px }
+  #stations { display: flex; overflow-x: auto }
+  #stations li { flex: 1; min-width: 90px }
+  .station { grid-template-columns: auto 1fr; gap: 8px; padding: 8px; min-height: 48px }
+  .station-id { font-size: 21px }
+  .station-detail { font-size: 11px }
+  .station-symbol { display: none }
+  .actions,.mission-tools { margin-top: 8px; margin-bottom: 0 }
+  .mission-tools summary { padding: 6px 2px }
+  .map-header { min-height: 43px; padding: 5px 14px }
+  .map-viewport { flex: none; display: flex; flex-direction: column }
+  #map-canvas { position: relative; height: clamp(290px,52vh,490px) }
+  #inspector { position: static; width: 100%; box-shadow: none; border-inline: 0 }
+  .camera-window { max-height: 230px }
+  .map-tools { bottom: auto; top: 8px; right: 10px }
+  #map-empty { top: 120px }
+  .map-footer { padding-inline: 12px; gap: 8px }
+}

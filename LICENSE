@@ -4,6 +4,7 @@ license is applied to every component by this import.
 * leap_nav_demo declares Apache-2.0 in its package.xml.
 * leap_mapping is MIT licensed; see leap_mapping/LICENSE.
 * leap_patrol is MIT licensed; see leap_patrol/LICENSE.
+* leap_inspection is MIT licensed; see leap_inspection/LICENSE.
 * leap_localization_lab declares MIT in package.xml and setup.py.
 
 The source workspace's original GPL-2.0 license is retained as provenance at

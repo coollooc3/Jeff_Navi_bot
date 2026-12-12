@@ -4,8 +4,16 @@ RESULTS = {4: 'SUCCEEDED', 5: 'CANCELED', 6: 'ABORTED'}
 
 
 class PatrolClient:
-    def __init__(self, mission, send_goal, changed=lambda: None):
+    def __init__(self, mission, send_goal, changed=lambda: None, *, inspect_arrival=None):
+        """Optionally wait for an inspection future after successful navigation.
+
+        The inspection callback takes a waypoint index and returns a fresh future
+        without blocking. Use the same executor for goal and inspection callbacks.
+        """
         self.mission, self.send_goal, self.changed = mission, send_goal, changed
+        self.inspect_arrival = inspect_arrival
+        self.inspection = None
+        self.inspection_results = []
         self.active = self.handle = None
         self.cancel_sent = False
         self.last_nav_status = None
@@ -15,9 +23,16 @@ class PatrolClient:
             raise ValueError('Previous goal is unresolved; cancel it before restarting')
         self.mission.start()
         self.last_nav_status = None
+        self.inspection_results.clear()
         self._dispatch()
 
     def cancel(self):
+        if self.inspection is not None:
+            # A late inspection result belongs to the old run and is ignored.
+            self.inspection = None
+            self.mission.request_cancel()
+            self._advance('CANCELED')
+            return True
         if self.active is None:
             return False
         if self.mission.state == 'FAILED':
@@ -48,6 +63,38 @@ class PatrolClient:
     def _finish(self, status):
         self.active, self.handle, self.cancel_sent = None, None, False
         self.last_nav_status = status
+        if status == 'SUCCEEDED' and self.mission.state == 'RUNNING' and self.inspect_arrival is not None:
+            self._start_inspection()
+        else:
+            self._advance(status)
+
+    def _start_inspection(self):
+        try:
+            inspection = self.inspect_arrival(self.mission.index)
+            self.inspection = inspection
+            self.changed()
+            inspection.add_done_callback(self._inspection_done)
+        except Exception as error:
+            self._inspection_failed(error)
+
+    def _inspection_done(self, inspection):
+        if inspection is not self.inspection:
+            return
+        self.inspection = None
+        try:
+            result = inspection.result()
+        except Exception as error:
+            self._inspection_failed(error)
+            return
+        self.inspection_results.append(result)
+        self._advance('SUCCEEDED')
+
+    def _inspection_failed(self, error):
+        self.inspection = None
+        self.mission.fail(f'Inspection at {self.mission.current_name} failed: {error}')
+        self.changed()
+
+    def _advance(self, status):
         try:
             self.mission.finish(status)
         except Exception as error:

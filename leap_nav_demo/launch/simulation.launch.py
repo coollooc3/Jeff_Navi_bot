@@ -33,6 +33,8 @@ def generate_launch_description():
         DeclareLaunchArgument('start_x', default_value='-2.0'),
         DeclareLaunchArgument('start_y', default_value='-0.5'),
         DeclareLaunchArgument('start_yaw', default_value='0.0'),
+        DeclareLaunchArgument('world', default_value=str(tb3 / 'worlds/turtlebot3_world.world')),
+        DeclareLaunchArgument('robot_sdf', default_value=str(tb3 / 'models/turtlebot3_burger/model.sdf')),
         SetEnvironmentVariable('TURTLEBOT3_MODEL', 'burger'),
         SetEnvironmentVariable('GAZEBO_MASTER_URI', 'http://127.0.0.1:11365'),
         SetEnvironmentVariable('GAZEBO_MODEL_DATABASE_URI', ''),
@@ -41,7 +43,7 @@ def generate_launch_description():
         SetEnvironmentVariable('GAZEBO_RESOURCE_PATH', os.pathsep.join([
             '/usr/share/gazebo-11', os.environ.get('GAZEBO_RESOURCE_PATH', '')])),
         include(gazebo / 'launch/gzserver.launch.py', {
-            'world': str(tb3 / 'worlds/turtlebot3_world.world'),
+            'world': LaunchConfiguration('world'),
             'server_required': 'true', 'seed': '42'}),
         include(gazebo / 'launch/gzclient.launch.py', condition=IfCondition(LaunchConfiguration('gui'))),
         # The installed TB3 launcher appends '/' to even an empty frame prefix.
@@ -50,7 +52,7 @@ def generate_launch_description():
              parameters=[{'use_sim_time': True, 'robot_description':
                           (tb3 / 'urdf/turtlebot3_burger.urdf').read_text()}]),
         Node(package='gazebo_ros', executable='spawn_entity.py', arguments=[
-            '-entity', 'burger', '-file', str(tb3 / 'models/turtlebot3_burger/model.sdf'),
+            '-entity', 'burger', '-file', LaunchConfiguration('robot_sdf'),
             '-x', LaunchConfiguration('start_x'), '-y', LaunchConfiguration('start_y'),
             '-z', '0.01', '-Y', LaunchConfiguration('start_yaw')], output='screen'),
     ])

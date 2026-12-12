@@ -1,4 +1,4 @@
-"""Test the supplied transport framework, not an answer to the student exercise."""
+"""Test asynchronous navigation and inspection coordination."""
 from concurrent.futures import Future
 from types import SimpleNamespace
 import unittest
@@ -188,6 +188,73 @@ class FrameworkTests(unittest.TestCase):
         action.accept().result.set_result(SimpleNamespace(status=4))  # Fixture has no scheduled outcome.
         self.assertEqual(client.mission.state, 'FAILED')
         self.assertIn('scheduler_error', client.mission.reason)
+        self.assertEqual(action.indices, [0])
+
+    def make_inspection_client(self):
+        mission, action = Mission(('A', 'B', 'C')), FakeAction()
+        inspections = []
+
+        def inspect(index):
+            future = Future()
+            inspections.append((index, future))
+            return future
+
+        return PatrolClient(mission, action.send, inspect_arrival=inspect), action, inspections
+
+    def test_visit_waits_for_inspection_and_marker_mismatch_advances(self):
+        client, action, inspections = self.make_inspection_client()
+        client.start()
+        action.accept().result.set_result(SimpleNamespace(status=4))
+        inspections[0][1].set_result({'station': 'A', 'status': 'marker_ok'})
+        action.accept().result.set_result(SimpleNamespace(status=4))
+
+        self.assertEqual(action.indices, [0, 1])
+        self.assertEqual(client.mission.current_name, 'B')
+        self.assertEqual(client.mission.completed, 1)
+        self.assertIsNone(client.active)
+        self.assertEqual(client.last_nav_status, 'SUCCEEDED')
+        mismatch = {'station': 'B', 'status': 'marker_mismatch', 'evidence_image': 'b.png'}
+        inspections[1][1].set_result(mismatch)
+
+        self.assertEqual(client.inspection_results[-1], mismatch)
+        self.assertEqual(action.indices, [0, 1, 2])
+        action.accept().result.set_result(SimpleNamespace(status=4))
+        self.assertEqual(client.mission.state, 'RUNNING')
+        inspections[2][1].set_result({'station': 'C', 'status': 'marker_ok'})
+        self.assertEqual((client.mission.state, client.mission.completed), ('COMPLETED', 3))
+        self.assertEqual(action.indices, [0, 1, 2])
+
+    def test_cancel_during_inspection_ignores_late_observation_after_restart(self):
+        client, action, inspections = self.make_inspection_client()
+        client.start()
+        handle = action.accept()
+        handle.result.set_result(SimpleNamespace(status=4))
+        self.assertTrue(client.cancel())
+        self.assertEqual(client.mission.state, 'CANCELED')
+        self.assertEqual(handle.cancel_calls, 0)
+        client.start()
+        action.accept().result.set_result(SimpleNamespace(status=4))
+        inspections[0][1].set_result({'station': 'A', 'status': 'marker_ok'})
+        self.assertEqual(action.indices, [0, 0])
+        self.assertEqual(client.inspection_results, [])
+        self.assertIs(client.inspection, inspections[1][1])
+
+    def test_navigation_abort_never_starts_inspection(self):
+        client, action, inspections = self.make_inspection_client()
+        client.start()
+        action.accept().result.set_result(SimpleNamespace(status=6))
+        self.assertEqual(client.mission.state, 'FAILED')
+        self.assertEqual(inspections, [])
+        self.assertEqual(action.indices, [0])
+
+    def test_inspection_transport_error_stops_without_sending_next_goal(self):
+        client, action, inspections = self.make_inspection_client()
+        client.start()
+        action.accept().result.set_result(SimpleNamespace(status=4))
+        inspections[0][1].set_exception(RuntimeError('observation lost'))
+        self.assertEqual(client.mission.state, 'FAILED')
+        self.assertIn('Inspection at A failed', client.mission.reason)
+        self.assertIsNone(client.inspection)
         self.assertEqual(action.indices, [0])
 
     def test_exercise_check_reports_a_missing_implementation(self):

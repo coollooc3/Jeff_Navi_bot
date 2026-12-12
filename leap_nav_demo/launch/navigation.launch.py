@@ -54,17 +54,20 @@ def generate_launch_description():
     if os.environ.get('ROS_DOMAIN_ID') != '178' or os.environ.get('ROS_LOCALHOST_ONLY') != '1':
         raise RuntimeError('Simulation requires ROS_DOMAIN_ID=178 and ROS_LOCALHOST_ONLY=1')
     own = Path(get_package_share_directory('leap_nav_demo'))
+    tb3 = Path(get_package_share_directory('turtlebot3_gazebo'))
     return LaunchDescription([
         DeclareLaunchArgument('gui', default_value='false'),
         DeclareLaunchArgument('start_x', default_value='-2.0'),
         DeclareLaunchArgument('start_y', default_value='-0.5'),
         DeclareLaunchArgument('start_yaw', default_value='0.0'),
+        DeclareLaunchArgument('world', default_value=str(tb3 / 'worlds/turtlebot3_world.world')),
+        DeclareLaunchArgument('robot_sdf', default_value=str(tb3 / 'models/turtlebot3_burger/model.sdf')),
         DeclareLaunchArgument('controller', default_value='dwb'),
         DeclareLaunchArgument('params_output', default_value=''),
         DeclareLaunchArgument('strict_goal', default_value='false', choices=['true', 'false']),
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(str(own / 'launch/simulation.launch.py')),
             launch_arguments={name: LaunchConfiguration(name)
-                              for name in ('gui', 'start_x', 'start_y', 'start_yaw')}.items()),
+                              for name in ('gui', 'start_x', 'start_y', 'start_yaw', 'world', 'robot_sdf')}.items()),
         OpaqueFunction(function=navigation_nodes),
     ])

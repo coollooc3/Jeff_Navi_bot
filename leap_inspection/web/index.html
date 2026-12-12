@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>工位巡检 · Navi Bot</title>
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span>Navi Bot</div>
+    <span class="product-name">工位巡检</span>
+    <span id="mode"></span><span id="connection" role="status">连接中</span>
+  </header>
+  <main class="workspace">
+    <aside class="mission" aria-labelledby="mission-heading">
+      <div class="task-heading"><h1 id="mission-heading">巡检任务</h1><span id="task-state" role="status">等待状态</span></div>
+      <div class="route-line"><span id="route">等待任务路线</span><span id="count" aria-label="已完成工位数">— / —</span></div>
+      <ol id="stations" aria-label="工位记录"></ol>
+      <p id="table-empty" class="empty-note">等待工位配置</p>
+      <p id="reason" class="failure" hidden></p>
+      <div class="actions"><button id="start" class="primary" disabled>开始巡检</button><button id="cancel" disabled>取消任务</button></div>
+      <p id="notice" role="status" hidden></p>
+      <div class="mission-tools">
+        <details id="route-editor" hidden>
+          <summary><strong id="editor-title">编排任务</strong><span id="draft-summary"></span></summary>
+          <fieldset id="task-fields" aria-label="工位顺序与预期编号"><ol id="draft-stations"></ol></fieldset>
+          <p class="editor-note" id="draft-note"></p>
+        </details>
+        <details id="scene-editor">
+          <summary>布置现场</summary>
+          <div class="scene-header"><label for="scene-station">工位</label><select id="scene-station"></select></div>
+          <p id="sign-detail" role="status">等待工位状态</p>
+          <div id="scene-actions" aria-label="标牌操作">
+            <button data-face="front" disabled>显示正面</button><button id="swap" data-face="back" disabled>显示反面</button><button data-face="hidden" disabled>移走标牌</button>
+          </div>
+        </details>
+        <details class="event-log"><summary>任务事件 <span id="event-count">0</span></summary><ol id="events"></ol></details>
+      </div>
+    </aside>
+    <section class="map-panel" aria-labelledby="map-heading">
+      <div class="map-header"><h2 id="map-heading">巡检地图</h2><button id="camera-open" hidden>实时相机</button></div>
+      <div class="map-viewport">
+        <canvas id="map-canvas" aria-label="占据地图、工位顺序与机器人位姿">可通过工位记录选择工位。</canvas>
+        <span id="map-empty">等待地图数据</span>
+        <section id="inspector" aria-labelledby="camera-heading" hidden>
+          <div class="inspector-head"><div><span id="image-source">巡检留存</span><h3 id="camera-heading">工位证据</h3></div><button id="inspector-close" aria-label="关闭影像" title="关闭影像">×</button></div>
+          <div class="camera-window"><img id="camera" alt="巡检影像" hidden><span id="camera-empty">等待相机画面</span></div>
+          <p id="image-caption"></p>
+          <dl id="marker-ids" hidden><div><dt>预期编号</dt><dd id="expected-id">—</dd></div><div><dt>识别编号</dt><dd id="observed-id">—</dd></div></dl>
+          <button id="camera-reset" hidden>返回实时相机</button>
+        </section>
+        <div class="map-tools" aria-label="地图视图"><button id="zoom-in" aria-label="放大地图" title="放大">+</button><button id="zoom-out" aria-label="缩小地图" title="缩小">−</button><button id="fit" aria-label="适应地图" title="适应地图">⌖</button></div>
+      </div>
+      <footer class="map-footer"><span><i class="dash"></i>工位顺序</span><span id="robot-legend"><i class="robot-key"></i>机器人</span><output id="coordinates">位姿待更新</output></footer>
+    </section>
+  </main>
+</body>
+</html>

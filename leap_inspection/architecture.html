@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<!-- Diagram template adapted from Architecture Diagram by Cocoon AI (MIT). -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gazebo 工位巡检 · 系统架构</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" integrity="sha384-en/ztfPSRkGfME4KIm05joYXynqzUgbsG5nMrj/xEFAHXkeZfO3yMK8QQ+mP7p1/" crossorigin="anonymous"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'JetBrains Mono', monospace;
+      background: #020617;
+      min-height: 100vh;
+      padding: 2rem;
+      color: white;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .header {
+      margin-bottom: 2rem;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .pulse-dot {
+      width: 12px;
+      height: 12px;
+      background: #22d3ee;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    .subtitle {
+      color: #94a3b8;
+      font-size: 0.875rem;
+      margin-left: 1.75rem;
+    }
+
+    .diagram-container {
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 1rem;
+      border: 1px solid #1e293b;
+      padding: 1.5rem;
+      overflow-x: auto;
+    }
+
+    svg {
+      width: 100%;
+      min-width: 900px;
+      display: block;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+
+    .card {
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 0.75rem;
+      border: 1px solid #1e293b;
+      padding: 1.25rem;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .card-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .card-dot.cyan { background: #22d3ee; }
+    .card-dot.emerald { background: #34d399; }
+    .card-dot.violet { background: #a78bfa; }
+    .card-dot.amber { background: #fbbf24; }
+    .card-dot.rose { background: #fb7185; }
+
+    .card h3 {
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .card ul {
+      list-style: none;
+      color: #94a3b8;
+      font-size: 0.75rem;
+    }
+
+    .card li {
+      margin-bottom: 0.375rem;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 1.5rem;
+      color: #475569;
+      font-size: 0.75rem;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 0.5rem;
+      margin-left: auto;
+      flex-shrink: 0;
+      align-items: center;
+    }
+    .toolbar-toggle {
+      background: transparent;
+      border: none;
+      color: #475569;
+      cursor: pointer;
+      font-size: 1.25rem;
+      line-height: 1;
+      padding: 0.25rem 0.5rem;
+      border-radius: 0.375rem;
+      transition: color 0.2s, background 0.2s;
+    }
+    .toolbar-toggle:hover { color: #94a3b8; background: rgba(30, 41, 59, 0.5); }
+    .toolbar-actions {
+      display: none;
+      gap: 0.5rem;
+    }
+    .toolbar.expanded .toolbar-actions { display: flex; }
+    .toolbar-actions button {
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid #334155;
+      color: #94a3b8;
+      padding: 0.375rem 0.75rem;
+      border-radius: 0.375rem;
+      font-family: inherit;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .toolbar-actions button:hover {
+      background: rgba(51, 65, 85, 0.8);
+      color: white;
+      border-color: #475569;
+    }
+
+    @media print {
+      body { background: #020617; padding: 1rem; }
+      .toolbar { display: none !important; }
+    }
+    body { font-family: 'JetBrains Mono', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', monospace; }
+    .container { max-width: 1300px; }
+    .header { margin-bottom: 1.25rem; }
+    .diagram-container { padding: .75rem; }
+    .diagram-container svg { min-width: 990px; }
+    .diagram-container:focus-visible, .toolbar button:focus-visible { outline: 2px solid #67cce0; outline-offset: 3px; }
+    .group-title { fill: #f3d283; font-size: 13px; font-weight: 600; }
+    .group-title.replay { fill: #c2b5ed; }
+    .flow { fill: none; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+    .flow.control { stroke: #34d399; marker-end: url(#arrow-control); }
+    .flow.data { stroke: #67cce0; stroke-dasharray: 5 4; marker-end: url(#arrow-data); }
+    .flow.file { stroke: #bba2f9; stroke-dasharray: 2 4; marker-end: url(#arrow-file); }
+    .edge { font-size: 11px; font-weight: 500; paint-order: stroke; stroke: #0b1121; stroke-width: 4px; stroke-linejoin: round; }
+    .edge.control { fill: #8ce6bf; }
+    .edge.data { fill: #a2dce8; }
+    .edge.file { fill: #cfbffc; }
+    .node-label { fill: #f8fafc; font-size: 16px; font-weight: 700; }
+    .node-sub, .legend-label { fill: #cad5e4; font-size: 11.5px; }
+    .card h2 { font-size: .875rem; }
+    .card p { color: #bac6d8; font-size: .8rem; line-height: 1.75; }
+    .card code { color: #e2e8f0; font-family: inherit; }
+    .cards { margin-top: 1rem; }
+    .footer { color: #94a3b8; }
+    .toolbar-toggle { color: #a9b6ca; }
+    @media (max-width: 650px) {
+      body { padding: .8rem; }
+      .header-row { flex-wrap: wrap; }
+      h1 { font-size: 1.18rem; }
+      .subtitle { margin-left: 0; }
+      .toolbar { gap: .25rem; }
+    }
+    @media (prefers-reduced-motion: reduce) { .pulse-dot { animation: none; } }
+    @media print { body { print-color-adjust: exact; -webkit-print-color-adjust: exact; } .diagram-container svg { min-width: 0; } }
+  </style>
+</head>
+<body>
+  <div class="container" id="report-container">
+    <!-- Header -->
+    <div class="header">
+      <div class="header-row">
+        <div class="pulse-dot"></div>
+        <h1>Gazebo 工位巡检 · 系统架构</h1>
+        <div class="toolbar">
+          <div class="toolbar-actions">
+            <button onclick="copyAsImage(this)">复制图片</button>
+            <button onclick="downloadPNG(this)">下载 PNG</button>
+            <button onclick="downloadPDF(this)">下载 PDF</button>
+          </div>
+          <button class="toolbar-toggle" aria-expanded="false" onclick="this.setAttribute('aria-expanded', this.parentElement.classList.toggle('expanded'))" title="导出选项" aria-label="导出选项">⋯</button>
+        </div>
+      </div>
+      <p class="subtitle">从网页下发任务，到 Nav2 导航、ArUco 检查与证据回放</p>
+    </div>
+
+    <div class="diagram-container" tabindex="0" aria-label="系统架构图，可横向滚动">
+      <svg viewBox="0 0 1178 980" role="img" aria-labelledby="diagram-title diagram-desc">
+        <title id="diagram-title">Gazebo 工位巡检系统架构</title>
+        <desc id="diagram-desc">浏览器通过 HTTP 提交命令，经进程内队列交给 ROS 巡检节点。节点调用 Nav2 与 Gazebo 场景服务，结合里程计和相机帧完成工位检查。报告和证据文件可导出成离线回放。</desc>
+        <defs>
+            <marker id="arrow-control" viewBox="0 0 10 10" markerWidth="7" markerHeight="7" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#34d399"/></marker>
+            <marker id="arrow-data" viewBox="0 0 10 10" markerWidth="7" markerHeight="7" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#67cce0"/></marker>
+            <marker id="arrow-file" viewBox="0 0 10 10" markerWidth="7" markerHeight="7" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#bba2f9"/></marker>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#26344b" stroke-width=".65"/></pattern>
+        </defs>
+        <rect width="1178" height="980" rx="10" fill="url(#grid)"/>
+        <rect x="18" y="35" width="1145" height="733" rx="12" fill="#fbbf24" fill-opacity=".025" stroke="#9d7628" stroke-dasharray="8 4"/>
+        <text class="group-title" x="40" y="60">实时巡检 · VMware Ubuntu · ROS_DOMAIN_ID=178 · ROS_LOCALHOST_ONLY=1</text>
+        <text class="group-title replay" x="40" y="801">离线回放</text>
+          <path class="flow control" d="M308 109H446"/>
+          <path class="flow control" d="M308 143H446"/>
+          <path class="flow data" d="M446 177H308"/>
+          <path class="flow control" d="M495 186V247"/>
+          <path class="flow data" d="M697 247V186"/>
+          <path class="flow control" d="M493 325V403"/>
+          <path class="flow data" d="M690 403V325"/>
+          <path class="flow file" d="M905 286H819V361H736V403"/>
+          <path class="flow control" d="M446 431H308"/>
+          <path class="flow data" d="M308 487H446"/>
+          <path class="flow control" d="M750 427H905"/>
+          <path class="flow data" d="M905 470H750"/>
+          <path class="flow data" d="M905 510H750"/>
+          <path class="flow file" d="M478 523V644H308"/>
+          <path class="flow control" d="M722 523V620H905"/>
+          <path class="flow data" d="M905 674H628V523"/>
+          <path class="flow control" d="M960 523V600"/>
+          <path class="flow data" d="M1072 600V523"/>
+          <path class="flow data" d="M1025 705V741H37V510H53"/>
+          <path class="flow file" d="M177 705V828"/>
+          <path class="flow file" d="M308 870H446"/>
+          <g>
+            <rect x="53" y="84" width="255" height="102" rx="6" fill="#0f172a"/>
+            <rect x="53" y="84" width="255" height="102" rx="6" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text class="node-label" x="68" y="122.5">浏览器控制台</text>
+            <text class="node-sub" x="68" y="144.5">web/index.html · app.js</text>
+            <text class="node-sub" x="68" y="161.5">任务编排、地图、相机、工位证据</text>
+          </g>
+          <g>
+            <rect x="446" y="84" width="304" height="102" rx="6" fill="#0f172a"/>
+            <rect x="446" y="84" width="304" height="102" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+            <text class="node-label" x="461" y="122.5">Python HTTP 服务</text>
+            <text class="node-sub" x="461" y="144.5">console.py · ConsoleServer</text>
+            <text class="node-sub" x="461" y="161.5">Ubuntu 回环地址 127.0.0.1:8780</text>
+          </g>
+          <g>
+            <rect x="446" y="247" width="304" height="78" rx="6" fill="#0f172a"/>
+            <rect x="446" y="247" width="304" height="78" rx="6" fill="rgba(124, 56, 17, 0.4)" stroke="#fb923c" stroke-width="1.5"/>
+            <text class="node-label" x="461" y="282">进程内命令队列与快照</text>
+            <text class="node-sub" x="461" y="304">ConsoleState · Queue / Future · 状态与图片缓存</text>
+          </g>
+          <g>
+            <rect x="905" y="247" width="243" height="78" rx="6" fill="#0f172a"/>
+            <rect x="905" y="247" width="243" height="78" rx="6" fill="rgba(76, 29, 149, 0.4)" stroke="#a78bfa" stroke-width="1.5"/>
+            <text class="node-label" x="920" y="282">工位目录</text>
+            <text class="node-sub" x="920" y="304">patrol_route.yaml · 坐标、预期编号、牌面</text>
+          </g>
+          <g>
+            <rect x="53" y="403" width="255" height="120" rx="6" fill="#0f172a"/>
+            <rect x="53" y="403" width="255" height="120" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+            <text class="node-label" x="68" y="442">视觉检查</text>
+            <text class="node-sub" x="68" y="464">inspect_station.py · OpenCV ArUco</text>
+            <text class="node-sub" x="68" y="481">筛选停稳后的帧，确认稳定识别</text>
+            <text class="node-sub" x="68" y="498">station_result.py · 比对预期与实读</text>
+          </g>
+          <g>
+            <rect x="446" y="403" width="304" height="120" rx="6" fill="#0f172a"/>
+            <rect x="446" y="403" width="304" height="120" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+            <text class="node-label" x="461" y="442">ROS 2 巡检节点</text>
+            <text class="node-sub" x="461" y="464">ConsolePatrol → InspectionPatrol</text>
+            <text class="node-sub" x="461" y="481">路线校验、派发目标、停稳确认与取消</text>
+            <text class="node-sub" x="461" y="498">复用 leap_patrol 的任务状态机</text>
+          </g>
+          <g>
+            <rect x="905" y="403" width="243" height="120" rx="6" fill="#0f172a"/>
+            <rect x="905" y="403" width="243" height="120" rx="6" fill="rgba(30, 41, 59, 0.4)" stroke="#94a3b8" stroke-width="1.5"/>
+            <text class="node-label" x="920" y="450.5">Nav2 导航与定位</text>
+            <text class="node-sub" x="920" y="472.5">地图服务器、AMCL、代价地图</text>
+            <text class="node-sub" x="920" y="489.5">规划、路径跟踪与速度平滑</text>
+          </g>
+          <g>
+            <rect x="53" y="600" width="255" height="105" rx="6" fill="#0f172a"/>
+            <rect x="53" y="600" width="255" height="105" rx="6" fill="rgba(76, 29, 149, 0.4)" stroke="#a78bfa" stroke-width="1.5"/>
+            <text class="node-label" x="68" y="640">每轮本地报告与照片</text>
+            <text class="node-sub" x="68" y="662">report.json · 状态、工位结果、事件</text>
+            <text class="node-sub" x="68" y="679">原始图像 / 带标注的证据 PNG</text>
+          </g>
+          <g>
+            <rect x="905" y="600" width="243" height="105" rx="6" fill="#0f172a"/>
+            <rect x="905" y="600" width="243" height="105" rx="6" fill="rgba(120, 53, 15, 0.4)" stroke="#fbbf24" stroke-width="1.5"/>
+            <text class="node-label" x="920" y="640">Gazebo 仿真</text>
+            <text class="node-sub" x="920" y="662">TurtleBot3、雷达、车载相机</text>
+            <text class="node-sub" x="920" y="679">工位标牌与场景状态插件</text>
+          </g>
+          <g>
+            <rect x="53" y="828" width="255" height="79" rx="6" fill="#0f172a"/>
+            <rect x="53" y="828" width="255" height="79" rx="6" fill="rgba(30, 41, 59, 0.4)" stroke="#94a3b8" stroke-width="1.5"/>
+            <text class="node-label" x="68" y="852">离线回放导出</text>
+            <text class="node-sub" x="68" y="872">console.py replay --export-html</text>
+            <text class="node-sub" x="68" y="890">另读取地图 YAML / PGM</text>
+          </g>
+          <g>
+            <rect x="446" y="828" width="304" height="79" rx="6" fill="#0f172a"/>
+            <rect x="446" y="828" width="304" height="79" rx="6" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text class="node-label" x="461" y="863.5">浏览器打开回放 HTML</text>
+            <text class="node-sub" x="461" y="885.5">内嵌地图、工位结果和可用照片</text>
+          </g>
+          <text class="edge control" x="377" y="99" text-anchor="middle">POST 开始 / 取消 / 布置</text>
+          <text class="edge control" x="377" y="133" text-anchor="middle">GET 轮询与图片请求</text>
+          <text class="edge data" x="377" y="167" text-anchor="middle">响应 JSON / PNG / JPEG</text>
+          <text class="edge control" x="505" y="221" text-anchor="start">命令 + Future</text>
+          <text class="edge data" x="685" y="221" text-anchor="end">快照 / 命令回复</text>
+          <text class="edge control" x="506" y="351" text-anchor="start">定时取出命令</text>
+          <text class="edge data" x="678" y="381" text-anchor="end">更新状态、位姿、图片</text>
+          <text class="edge file" x="824" y="348" text-anchor="start">载入工位配置</text>
+          <text class="edge control" x="377" y="421" text-anchor="middle">开始观测</text>
+          <text class="edge data" x="377" y="476" text-anchor="middle">识别结果 / 证据帧</text>
+          <text class="edge control" x="828" y="417" text-anchor="middle">Action 目标 / 取消</text>
+          <text class="edge data" x="828" y="460" text-anchor="middle">Action 反馈 / 结果</text>
+          <text class="edge data" x="828" y="500" text-anchor="middle">/map · TF 位姿</text>
+          <text class="edge file" x="390" y="632" text-anchor="middle">写入状态、事件与证据</text>
+          <text class="edge control" x="815" y="609" text-anchor="middle">场景 Service</text>
+          <text class="edge data" x="767" y="663" text-anchor="middle">/odom · 停稳判断</text>
+          <text class="edge control" x="946" y="566" text-anchor="end">/cmd_vel</text>
+          <text class="edge data" x="1082" y="565" text-anchor="start">/scan · /odom</text>
+          <text class="edge data" x="525" y="731" text-anchor="middle">/inspection/camera/image_raw · 相机帧</text>
+          <text class="edge file" x="191" y="801" text-anchor="start">读取报告 / 证据图片</text>
+          <text class="edge file" x="377" y="859" text-anchor="middle">嵌入数据与图像</text>
+        <text class="edge control" x="815" y="637" text-anchor="middle">读 / 设标牌姿态</text>
+        <g aria-label="图例">
+          <path class="flow control" d="M54 952h35"/><text class="legend-label" x="102" y="956">调用 / 控制</text>
+          <path class="flow data" d="M264 952h35"/><text class="legend-label" x="312" y="956">反馈 / 传感器 / 状态数据</text>
+          <path class="flow file" d="M576 952h35"/><text class="legend-label" x="624" y="956">文件读写 / 导出</text>
+        </g>
+      </svg>
+    </div>
+
+    <section class="cards" aria-label="关键流程">
+      <article class="card">
+        <div class="card-header"><div class="card-dot cyan"></div><h2>网页命令与任务进度</h2></div>
+        <p>网页用 <code>POST /api/start</code>、<code>/api/cancel</code> 和 <code>/api/scene</code> 提交操作。巡检节点消费队列并回复。网页轮询 <code>GET /api/state</code>，通过图片端点加载地图、实时相机和历史证据。</p>
+      </article>
+      <article class="card">
+        <div class="card-header"><div class="card-dot emerald"></div><h2>到站以后再检查</h2></div>
+        <p>Nav2 报告到达后，巡检节点等待该站尚未确认的换牌操作，再从 <code>/odom</code> 确认停稳。视觉模块用停稳后的帧检查编号。保存单站结果后才调度下一站。</p>
+      </article>
+      <article class="card">
+        <div class="card-header"><div class="card-dot violet"></div><h2>报告留存与回放</h2></div>
+        <p>任务报告保存航点、导航状态、巡检结果和事件。单站记录保留预期编号、识别编号和可用的证据照片。导出回放时读取报告、图片和地图，生成一个可直接用浏览器打开的 HTML。</p>
+      </article>
+    </section>
+    <p class="footer">Jeff_Navi_bot · 源码依据：leap_inspection / leap_patrol / leap_nav_demo</p>
+  </div>
+
+  <script>
+    async function captureReport() {
+      await document.fonts.ready;
+      const el = document.getElementById('report-container');
+      const r = el.getBoundingClientRect();
+      const pad = 32;
+      const width = Math.max(Math.ceil(r.width), 1040) + pad * 2;
+      return html2canvas(document.body, {
+        backgroundColor: '#020617',
+        scale: 2,
+        useCORS: true,
+        x: 0,
+        y: 0,
+        width,
+        windowWidth: width,
+        windowHeight: 0,
+        scrollX: 0,
+        scrollY: 0,
+        ignoreElements: (element) => element.classList?.contains('toolbar'),
+        onclone: (copy) => {
+          Object.assign(copy.body.style, { padding: pad + 'px', minHeight: '0' });
+          copy.querySelector('.diagram-container').style.overflow = 'visible';
+        },
+      });
+    }
+
+    async function copyAsImage(btn) {
+      const orig = btn.textContent;
+      try {
+        const canvas = await captureReport();
+        const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+        btn.textContent = '已复制';
+      } catch (e) {
+        btn.textContent = '导出失败';
+      }
+      setTimeout(() => btn.textContent = orig, 2000);
+    }
+
+    async function downloadPNG(btn) {
+      const orig = btn.textContent;
+      btn.textContent = '导出中…';
+      try {
+        const canvas = await captureReport();
+        const link = document.createElement('a');
+        link.download = 'diagram.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        btn.textContent = '已下载';
+      } catch (e) {
+        btn.textContent = '导出失败';
+      }
+      setTimeout(() => btn.textContent = orig, 2000);
+    }
+
+    async function downloadPDF(btn) {
+      const orig = btn.textContent;
+      btn.textContent = '导出中…';
+      try {
+        const canvas = await captureReport();
+        const imgData = canvas.toDataURL('image/png');
+        const { jsPDF } = window.jspdf;
+        const orientation = canvas.width > canvas.height ? 'landscape' : 'portrait';
+        const pdf = new jsPDF({ orientation, unit: 'px', format: [canvas.width, canvas.height], hotfixes: ['px_scaling'] });
+        pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
+        pdf.save('diagram.pdf');
+        btn.textContent = '已下载';
+      } catch (e) {
+        btn.textContent = '导出失败';
+      }
+      setTimeout(() => btn.textContent = orig, 2000);
+    }
+  </script>
+</body>
+</html>
